@@ -1,0 +1,36 @@
+# Lab 5, Gateway API steps 3-4: expose the lab 3 echoserver through Cilium's Gateway.
+# Listener port 31112 runs in host network mode on every node.
+# Test: http://echoserver.172.17.90.253.nip.io:31112
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: echoserver-gateway
+  namespace: default
+spec:
+  gatewayClassName: cilium
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 31112
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: echoserver-route
+  namespace: default
+spec:
+  parentRefs:
+    - name: echoserver-gateway
+  hostnames:
+    - echoserver.172.17.90.253.nip.io
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: echoserver
+          port: 80

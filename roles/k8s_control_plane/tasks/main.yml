@@ -89,6 +89,29 @@
   when: k8s_control_plane_cilium.rc != 0
   changed_when: true
 
+- name: Record applied Cilium version and settings
+  ansible.builtin.copy:
+    content: "{{ cilium_version }} {{ cilium_install_args }}\n"
+    dest: "{{ cilium_settings_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  register: k8s_control_plane_cilium_settings
+
+- name: Upgrade Cilium when its version or settings changed
+  ansible.builtin.command: >-
+    /usr/local/bin/cilium upgrade --version {{ cilium_version }} {{ cilium_install_args }}
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  when:
+    - k8s_control_plane_cilium.rc == 0
+    - k8s_control_plane_cilium_settings.changed
+  changed_when: true
+  notify: Restart Cilium
+
+- name: Apply Cilium restarts before waiting
+  ansible.builtin.meta: flush_handlers
+
 - name: Wait for Cilium to become ready
   ansible.builtin.command: /usr/local/bin/cilium status --wait --wait-duration 10m
   environment:

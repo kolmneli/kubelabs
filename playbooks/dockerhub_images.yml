@@ -1,0 +1,5 @@
+---
+- name: Build and push app images to Docker Hub
+  hosts: k8s_control_plane
+  roles:
+    - dockerhub_images

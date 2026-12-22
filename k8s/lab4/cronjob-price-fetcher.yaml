@@ -1,3 +1,4 @@
+# Superseded in lab 5 by k8s/lab5/cronjob-price-fetcher.yaml (same CronJob); kept for reference.
 # Lab 4, task 6: run the price fetcher every day at 12:00 UTC (scored, namespace production).
 apiVersion: batch/v1
 kind: CronJob

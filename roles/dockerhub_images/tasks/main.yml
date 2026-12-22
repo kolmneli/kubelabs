@@ -7,9 +7,9 @@
     group: root
     mode: "0755"
 
-- name: Copy app and Dockerfiles to the VM
+- name: Copy apps and Dockerfiles to the VM
   ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../apps/prices/"
+    src: "{{ playbook_dir }}/../apps/"
     dest: "{{ dockerhub_build_dir }}/"
     owner: root
     group: root
@@ -32,17 +32,19 @@
   changed_when: false
   no_log: true
 
+# Version tags (1.0.0, ...) are immutable: built only when missing on Docker Hub.
+# "latest" is rebuilt whenever the app files change.
 - name: Build images
   ansible.builtin.command: >-
     buildah build
-    -f {{ dockerhub_build_dir }}/{{ item.item.dockerfile }}
+    -f {{ dockerhub_build_dir }}/{{ item.item.context }}/{{ item.item.dockerfile }}
     --build-arg BASE_IMAGE={{ price_fetcher_base_image }}
     -t docker.io/{{ dockerhub_user }}/{{ item.item.name }}:{{ item.item.tag }}
-    {{ dockerhub_build_dir }}
+    {{ dockerhub_build_dir }}/{{ item.item.context }}
   loop: "{{ dockerhub_images_remote.results }}"
   loop_control:
     label: "{{ item.item.name }}:{{ item.item.tag }}"
-  when: dockerhub_images_copy.changed or item.status == 404
+  when: item.status == 404 or (dockerhub_images_copy.changed and item.item.tag == "latest")
   changed_when: true
 
 - name: Push images to Docker Hub
@@ -52,5 +54,5 @@
   loop: "{{ dockerhub_images_remote.results }}"
   loop_control:
     label: "{{ item.item.name }}:{{ item.item.tag }}"
-  when: dockerhub_images_copy.changed or item.status == 404
+  when: item.status == 404 or (dockerhub_images_copy.changed and item.item.tag == "latest")
   changed_when: true

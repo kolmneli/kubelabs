@@ -1,0 +1,35 @@
+# Lab 5, task 6: price fetcher CronJob, now also sending prices to the history server.
+# Supersedes k8s/lab4/cronjob-price-fetcher.yaml (same object).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: price-fetcher
+  namespace: production
+  labels:
+    app: electricity-calculator
+    microservice: price-fetcher
+spec:
+  timeZone: "Etc/UTC"
+  schedule: "0 12 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: electricity-calculator
+            microservice: price-fetcher
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: price-fetcher
+              image: registry.hpc.ut.ee/mirror/hannessss/price-fetcher-script:1.1.0
+              env:
+                - name: HISTORY_SERVER_URI
+                  value: http://history-server.production.svc.cluster.local:80
+              resources:
+                requests:
+                  memory: 128Mi
+                  cpu: 100m
+                limits:
+                  memory: 256Mi
+                  cpu: 200m

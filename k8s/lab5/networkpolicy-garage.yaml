@@ -1,0 +1,21 @@
+# Lab 5, task 9: only the history-server pods in "production" may connect to Garage (S3 API, TCP 3900).
+# The /garage CLI inside garage-0 uses localhost, so `kubectl exec ... /garage ...` keeps working.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: garage-network-policy
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: garage
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              microservice: history-server
+      ports:
+        - protocol: TCP
+          port: 3900

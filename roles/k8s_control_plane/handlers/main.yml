@@ -1,2 +1,9 @@
 ---
-# k8s_control_plane handlers
+- name: Restart Cilium
+  ansible.builtin.command: >-
+    kubectl --kubeconfig /etc/kubernetes/admin.conf -n kube-system
+    rollout restart {{ item }}
+  loop:
+    - deployment/cilium-operator
+    - daemonset/cilium
+  changed_when: true

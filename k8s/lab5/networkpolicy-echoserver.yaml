@@ -1,0 +1,25 @@
+# Lab 5, task 8: only pods in namespace k8s-lab5, and nginx pods in "default", may reach
+# the echoserver pods in "default" on TCP 80. Everything else (e.g. nginx in "test") times out.
+# Note from the lab: this policy can make the scoring check lab3-05 fail; delete it after testing.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: echoserver-network-policy
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: echoserver
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: k8s-lab5
+        - podSelector:
+            matchLabels:
+              app: nginx
+      ports:
+        - protocol: TCP
+          port: 80

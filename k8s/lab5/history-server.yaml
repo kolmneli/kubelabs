@@ -1,0 +1,69 @@
+# Lab 5, tasks 3 and 5: history data server and its ClusterIP Service (namespace production).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: history-server
+  namespace: production
+  labels:
+    app: electricity-calculator
+    microservice: history-server
+spec:
+  selector:
+    matchLabels:
+      app: electricity-calculator
+      microservice: history-server
+  template:
+    metadata:
+      labels:
+        app: electricity-calculator
+        microservice: history-server
+    spec:
+      containers:
+        - name: history-server
+          image: registry.hpc.ut.ee/mirror/hannessss/history-server:1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: GARAGE_URI
+              value: http://garage:3900
+            - name: ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: price-data-secret
+                  key: ACCESS_KEY
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: price-data-secret
+                  key: SECRET_KEY
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          resources:
+            requests:
+              memory: 128Mi
+              cpu: 100m
+            limits:
+              memory: 256Mi
+              cpu: 200m
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: history-server
+  namespace: production
+  labels:
+    app: electricity-calculator
+    microservice: history-server
+spec:
+  type: ClusterIP
+  selector:
+    app: electricity-calculator
+    microservice: history-server
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http

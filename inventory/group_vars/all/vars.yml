@@ -101,16 +101,41 @@ cilium_install_args: >-
   --set operator.replicas=1
   --set hubble.relay.tls.server.enabled=false
   --set hubble.tls.enabled=false
+  {{ cilium_lab5_args }}
+# lab 5: Gateway API. gatewayAPI.hostNetwork.enabled is the Helm form of
+# `cilium config set gateway-api-hostnetwork-enabled true`, so upgrades keep it.
+# The Hubble UI NodePort 31000 (lab 3, done by hand with kubectl edit) is set here
+# too, so a Cilium upgrade no longer resets it.
+cilium_lab5_args: >-
+  --set gatewayAPI.enabled=true
+  --set gatewayAPI.hostNetwork.enabled=true
+  --set kubeProxyReplacement=true
+  --set nodePort.enabled=true
+  --set k8sServiceHost={{ k8s_control_plane_ip }}
+  --set k8sServicePort=6443
+  --set hubble.ui.service.type=NodePort
+  --set hubble.ui.service.nodePort=31000
+cilium_settings_file: /etc/kubernetes/cilium-settings   # last applied version + args, to detect changes
 
 # docker hub (lab 4)
 dockerhub_user: hannessss
 dockerhub_token: "{{ vault_dockerhub_token }}"
 dockerhub_mirror_prefix: "{{ image_mirror }}/{{ dockerhub_user }}"   # how the cluster pulls our public images
 dockerhub_build_dir: /opt/dockerhub-build
-dockerhub_images:              # built from apps/prices/ and pushed to docker.io/<user>/<name>:<tag>
+dockerhub_images:              # built from apps/<context>/ and pushed to docker.io/<user>/<name>:<tag>
   - name: price-fetcher-service
     tag: latest
+    context: prices
     dockerfile: Dockerfile
   - name: price-fetcher-script
     tag: "1.0.0"
+    context: prices
     dockerfile: Dockerfile.script
+  - name: price-fetcher-script      # lab 5: also POSTs to HISTORY_SERVER_URI
+    tag: "1.1.0"
+    context: prices
+    dockerfile: Dockerfile.script
+  - name: history-server
+    tag: "1.0.0"
+    context: history-server
+    dockerfile: Dockerfile

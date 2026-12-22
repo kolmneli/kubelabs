@@ -1,0 +1,23 @@
+# Lab 5, task 8 test client: nginx in "default" (label app=nginx), allowed by echoserver-network-policy.
+#   kubectl exec deploy/nginx -n default -- curl -v --connect-timeout 5 http://echoserver:80/    -> works
+#   kubectl exec deploy/nginx -n test -- curl -v --connect-timeout 5 http://echoserver.default:80/ -> times out
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - name: nginx
+          image: registry.hpc.ut.ee/mirror/library/nginx:1.27.1
+          ports:
+            - containerPort: 80
+              name: http
