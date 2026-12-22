@@ -34,3 +34,13 @@ prices_user: centos
 prices_output: /tmp/prices.csv
 prices_cron_hour: "12"
 prices_cron_minute: "0"
+
+# containerd (lab 2)
+containerd_repo_url: https://download.docker.com/linux/centos/docker-ce.repo
+nerdctl_version: "2.3.5"
+nerdctl_download_url: "https://github.com/containerd/nerdctl/releases/download/v{{ nerdctl_version }}/nerdctl-{{ nerdctl_version }}-linux-amd64.tar.gz"
+cni_plugins_version: "1.9.1"
+cni_plugins_download_url: "https://github.com/containernetworking/plugins/releases/download/v{{ cni_plugins_version }}/cni-plugins-linux-amd64-v{{ cni_plugins_version }}.tgz"
+
+# container images, pulled through the UT Docker Hub mirror
+image_mirror: registry.hpc.ut.ee/mirror

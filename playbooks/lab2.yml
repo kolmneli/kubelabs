@@ -1,0 +1,5 @@
+---
+- name: Lab 2 - Containerization technologies
+  hosts: vms
+  roles:
+    - containerd

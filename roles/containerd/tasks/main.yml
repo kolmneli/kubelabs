@@ -1,0 +1,63 @@
+---
+- name: Add Docker CE repository
+  ansible.builtin.get_url:
+    url: "{{ containerd_repo_url }}"
+    dest: /etc/yum.repos.d/docker-ce.repo
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install containerd and container tools
+  ansible.builtin.dnf:
+    name:
+      - containerd.io
+      - iptables-nft
+      - buildah
+      - jq
+    state: present
+
+- name: Enable and start containerd
+  ansible.builtin.systemd_service:
+    name: containerd
+    enabled: true
+    state: started
+
+- name: Download nerdctl {{ nerdctl_version }}
+  ansible.builtin.get_url:
+    url: "{{ nerdctl_download_url }}"
+    dest: "/var/tmp/nerdctl-{{ nerdctl_version }}-linux-amd64.tar.gz"
+    mode: "0644"
+
+- name: Install nerdctl binary
+  ansible.builtin.unarchive:
+    src: "/var/tmp/nerdctl-{{ nerdctl_version }}-linux-amd64.tar.gz"
+    dest: /usr/sbin
+    remote_src: true
+    include:
+      - nerdctl
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create CNI plugin directory
+  ansible.builtin.file:
+    path: /opt/cni/bin
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download CNI plugins {{ cni_plugins_version }}
+  ansible.builtin.get_url:
+    url: "{{ cni_plugins_download_url }}"
+    dest: "/var/tmp/cni-plugins-linux-amd64-v{{ cni_plugins_version }}.tgz"
+    mode: "0644"
+
+- name: Install CNI plugins
+  ansible.builtin.unarchive:
+    src: "/var/tmp/cni-plugins-linux-amd64-v{{ cni_plugins_version }}.tgz"
+    dest: /opt/cni/bin
+    remote_src: true
+    owner: root
+    group: root
+    creates: /opt/cni/bin/bridge
