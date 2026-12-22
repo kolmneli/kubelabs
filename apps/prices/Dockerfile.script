@@ -1,0 +1,12 @@
+# Electricity price fetcher, run-once variant for a Kubernetes CronJob (lab 4, task 5).
+# No crond: the container runs the script and exits; Kubernetes does the scheduling.
+ARG BASE_IMAGE=registry.hpc.ut.ee/mirror/library/alpine:latest
+FROM ${BASE_IMAGE}
+
+# fetch_prices.py uses only the standard library; tzdata provides Europe/Tallinn for zoneinfo.
+RUN apk add --no-cache python3 tzdata
+
+COPY fetch_prices.py /opt/prices/fetch_prices.py
+RUN chmod 0755 /opt/prices/fetch_prices.py
+
+CMD ["/usr/bin/python3", "/opt/prices/fetch_prices.py"]

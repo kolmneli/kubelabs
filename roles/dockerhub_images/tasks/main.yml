@@ -1,0 +1,56 @@
+---
+- name: Create build directory
+  ansible.builtin.file:
+    path: "{{ dockerhub_build_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy app and Dockerfiles to the VM
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../apps/prices/"
+    dest: "{{ dockerhub_build_dir }}/"
+    owner: root
+    group: root
+    mode: preserve
+  register: dockerhub_images_copy
+
+- name: Check which image tags already exist on Docker Hub
+  ansible.builtin.uri:
+    url: "https://hub.docker.com/v2/repositories/{{ dockerhub_user }}/{{ item.name }}/tags/{{ item.tag }}"
+    status_code: [200, 404]
+  loop: "{{ dockerhub_images }}"
+  loop_control:
+    label: "{{ item.name }}:{{ item.tag }}"
+  register: dockerhub_images_remote
+
+- name: Log in to Docker Hub
+  ansible.builtin.command:
+    cmd: buildah login --username {{ dockerhub_user }} --password-stdin docker.io
+    stdin: "{{ dockerhub_token }}"
+  changed_when: false
+  no_log: true
+
+- name: Build images
+  ansible.builtin.command: >-
+    buildah build
+    -f {{ dockerhub_build_dir }}/{{ item.item.dockerfile }}
+    --build-arg BASE_IMAGE={{ price_fetcher_base_image }}
+    -t docker.io/{{ dockerhub_user }}/{{ item.item.name }}:{{ item.item.tag }}
+    {{ dockerhub_build_dir }}
+  loop: "{{ dockerhub_images_remote.results }}"
+  loop_control:
+    label: "{{ item.item.name }}:{{ item.item.tag }}"
+  when: dockerhub_images_copy.changed or item.status == 404
+  changed_when: true
+
+- name: Push images to Docker Hub
+  ansible.builtin.command: >-
+    buildah push
+    docker.io/{{ dockerhub_user }}/{{ item.item.name }}:{{ item.item.tag }}
+  loop: "{{ dockerhub_images_remote.results }}"
+  loop_control:
+    label: "{{ item.item.name }}:{{ item.item.tag }}"
+  when: dockerhub_images_copy.changed or item.status == 404
+  changed_when: true

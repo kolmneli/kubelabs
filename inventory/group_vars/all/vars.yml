@@ -101,3 +101,16 @@ cilium_install_args: >-
   --set operator.replicas=1
   --set hubble.relay.tls.server.enabled=false
   --set hubble.tls.enabled=false
+
+# docker hub (lab 4)
+dockerhub_user: hannessss
+dockerhub_token: "{{ vault_dockerhub_token }}"
+dockerhub_mirror_prefix: "{{ image_mirror }}/{{ dockerhub_user }}"   # how the cluster pulls our public images
+dockerhub_build_dir: /opt/dockerhub-build
+dockerhub_images:              # built from apps/prices/ and pushed to docker.io/<user>/<name>:<tag>
+  - name: price-fetcher-service
+    tag: latest
+    dockerfile: Dockerfile
+  - name: price-fetcher-script
+    tag: "1.0.0"
+    dockerfile: Dockerfile.script

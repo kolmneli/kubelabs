@@ -1,0 +1,36 @@
+# Lab 4, tasks 3-4: price fetcher (crond inside the container) as a Deployment,
+# with the crontab coming from the cron-schedule ConfigMap.
+# subPath mounts don't see ConfigMap updates: after changing the ConfigMap run
+#   kubectl rollout restart deployment/price-fetcher -n test
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: price-fetcher
+  namespace: test
+spec:
+  selector:
+    matchLabels:
+      app: price-fetcher
+  template:
+    metadata:
+      labels:
+        app: price-fetcher
+    spec:
+      containers:
+        - name: price-fetcher
+          image: registry.hpc.ut.ee/mirror/hannessss/price-fetcher-service:latest
+          resources:
+            requests:
+              memory: 128Mi
+              cpu: 100m
+            limits:
+              memory: 256Mi
+              cpu: 200m
+          volumeMounts:
+            - name: cronjobs-file
+              mountPath: /etc/crontabs/root
+              subPath: cronjobs
+      volumes:
+        - name: cronjobs-file
+          configMap:
+            name: cron-schedule

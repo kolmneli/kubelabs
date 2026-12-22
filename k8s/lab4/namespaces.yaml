@@ -1,0 +1,10 @@
+# Lab 4 namespaces: "test" for experiments, "production" is scored.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: test
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: production

@@ -1,0 +1,5 @@
+---
+- name: Lab 4 - build and push images to Docker Hub
+  hosts: k8s_control_plane
+  roles:
+    - dockerhub_images

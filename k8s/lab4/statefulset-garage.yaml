@@ -1,0 +1,52 @@
+# Lab 4, task 8: Garage S3-compatible object store (scored, namespace production).
+# Storage is emptyDir as in the lab: layout, buckets and keys are lost when the pod restarts.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: garage
+  namespace: production
+  labels:
+    app: garage
+spec:
+  serviceName: garage
+  replicas: 1
+  selector:
+    matchLabels:
+      app: garage
+  template:
+    metadata:
+      labels:
+        app: garage
+    spec:
+      containers:
+        - name: garage
+          image: registry.hpc.ut.ee/mirror/dxflrs/garage:v2.4.1
+          command: ["/garage"]
+          args: ["server"]
+          ports:
+            - name: s3-api
+              containerPort: 3900
+              hostPort: 3900
+            - name: rpc
+              containerPort: 3901
+              hostPort: 3901
+            - name: admin-api
+              containerPort: 3903
+              hostPort: 3903
+          volumeMounts:
+            - name: garage-config
+              mountPath: /etc/garage.toml
+              subPath: garage.toml
+              readOnly: true
+            - name: garage-meta
+              mountPath: /var/lib/garage/meta
+            - name: garage-data
+              mountPath: /var/lib/garage/data
+      volumes:
+        - name: garage-config
+          secret:
+            secretName: garage-secret
+        - name: garage-meta
+          emptyDir: {}
+        - name: garage-data
+          emptyDir: {}

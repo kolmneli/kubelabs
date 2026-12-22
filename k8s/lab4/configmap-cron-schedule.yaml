@@ -1,0 +1,12 @@
+# Lab 4, task 4: cron schedule for the price fetcher, mounted over /etc/crontabs/root.
+# Paths match our image (apps/prices/Dockerfile), not the lab's /venv + /root/script.py example.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cron-schedule
+  namespace: test
+  labels:
+    app: price-fetcher
+data:
+  cronjobs: |
+    0 12 * * * /usr/bin/python3 /opt/prices/fetch_prices.py -o /tmp/price-data/prices.csv > /proc/1/fd/1 2>&1

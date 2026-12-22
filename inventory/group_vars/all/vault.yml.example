@@ -3,3 +3,6 @@
 vault_consul_encrypt: ""
 vault_root_password: ""        # plain text, for logging in at the web console
 vault_root_password_hash: ""   # openssl passwd -6
+vault_dockerhub_token: ""     # Docker Hub personal access token, Read & Write
+vault_garage_access_key_id: ""   # garage key info price-fetcher-key
+vault_garage_secret_key: ""
