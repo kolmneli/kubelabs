@@ -1,0 +1,18 @@
+---
+- name: Lab 3 - prepare all cluster nodes
+  hosts: k8s
+  roles:
+    - common
+    - containerd
+    - k8s_node
+
+- name: Lab 3 - control plane
+  hosts: k8s_control_plane
+  roles:
+    - k8s_control_plane
+
+- name: Lab 3 - join workers
+  hosts: k8s_workers
+  serial: 1
+  roles:
+    - k8s_worker

@@ -1,0 +1,17 @@
+# {{ ansible_managed }}
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+kubernetesVersion: v{{ k8s_version }}
+controlPlaneEndpoint: "{{ k8s_control_plane_endpoint }}"
+networking:
+  dnsDomain: {{ k8s_dns_domain }}
+  podSubnet: "{{ k8s_pod_subnet }}"
+  serviceSubnet: "{{ k8s_service_subnet }}"
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+nodeRegistration:
+  name: "{{ k8s_node_name }}"
+  criSocket: "{{ k8s_cri_socket }}"
+---
+{{ k8s_kubelet_config | to_nice_yaml(indent=2) }}

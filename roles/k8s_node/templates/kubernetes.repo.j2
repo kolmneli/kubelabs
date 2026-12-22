@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+[kubernetes]
+name=Kubernetes
+baseurl={{ k8s_repo_url }}
+enabled=1
+gpgcheck=1
+gpgkey={{ k8s_repo_url }}repodata/repomd.xml.key
+exclude=kubelet kubeadm kubectl cri-tools kubernetes-cni

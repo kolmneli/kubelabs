@@ -22,7 +22,8 @@ Solutions for the University of Tartu course **Cloud Native Applications on Kube
 | Area | Tool |
 |------|------|
 | Configuring VMs and hosts (packages, users, files, services, cron, sudoers, timezone) | **Ansible** |
-| Kubernetes resources | **Plain YAML manifests applied with `kubectl`**. Ansible must never manage or apply them. |
+| Cluster bootstrap: `kubeadm init`/`join`, the control-plane taint, installing Cilium with the `cilium` CLI, fetching the kubeconfig | **Ansible** (the user's decision for Lab 3) |
+| Kubernetes resources (workloads, services, everything in `k8s/labN/`) | **Plain YAML manifests applied with `kubectl`**. Ansible must never manage or apply them. |
 | Application logic (for example the electricity price fetcher) | **Python** |
 
 ## Workflow rules

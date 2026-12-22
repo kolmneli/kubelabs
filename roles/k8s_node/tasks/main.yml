@@ -1,0 +1,72 @@
+---
+- name: Generate default containerd configuration
+  ansible.builtin.command: containerd config default
+  register: k8s_node_containerd_default
+  changed_when: false
+
+- name: Write containerd configuration with systemd cgroups
+  ansible.builtin.copy:
+    content: >-
+      {{ k8s_node_containerd_default.stdout
+         | regex_replace('SystemdCgroup = false', 'SystemdCgroup = true')
+         | regex_replace("sandbox = '[^']*'", "sandbox = '" ~ k8s_pause_image ~ "'") }}
+    dest: /etc/containerd/config.toml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart containerd
+
+- name: Enable IP forwarding
+  ansible.builtin.copy:
+    content: "net.ipv4.ip_forward = 1\n"
+    dest: /etc/sysctl.d/99-kubernetes.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply sysctl settings
+
+- name: Read SELinux mode
+  ansible.builtin.command: getenforce
+  register: k8s_node_selinux
+  changed_when: false
+
+- name: Switch SELinux to permissive now
+  ansible.builtin.command: setenforce 0
+  when: k8s_node_selinux.stdout == "Enforcing"
+  changed_when: true
+
+- name: Keep SELinux permissive after reboot
+  ansible.builtin.lineinfile:
+    path: /etc/selinux/config
+    regexp: "^SELINUX="
+    line: SELINUX=permissive
+
+- name: Install socat
+  ansible.builtin.dnf:
+    name: socat
+    state: present
+
+- name: Add Kubernetes repository
+  ansible.builtin.template:
+    src: kubernetes.repo.j2
+    dest: /etc/yum.repos.d/kubernetes.repo
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install kubelet, kubeadm and kubectl {{ k8s_version }}
+  ansible.builtin.dnf:
+    name:
+      - "kubelet-{{ k8s_version }}-{{ k8s_package_release }}"
+      - "kubeadm-{{ k8s_version }}-{{ k8s_package_release }}"
+      - "kubectl-{{ k8s_version }}-{{ k8s_package_release }}"
+    disable_excludes: kubernetes
+    state: present
+
+- name: Enable kubelet
+  ansible.builtin.systemd_service:
+    name: kubelet
+    enabled: true
+
+- name: Apply containerd and sysctl changes before kubeadm runs
+  ansible.builtin.meta: flush_handlers
