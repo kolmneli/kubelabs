@@ -3,3 +3,5 @@
   hosts: vms
   roles:
     - containerd
+    - registry
+    - price_fetcher

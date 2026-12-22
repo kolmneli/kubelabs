@@ -44,3 +44,24 @@ cni_plugins_download_url: "https://github.com/containernetworking/plugins/releas
 
 # container images, pulled through the UT Docker Hub mirror
 image_mirror: registry.hpc.ut.ee/mirror
+
+# registry (lab 2)
+registry_name: registry
+registry_image: "{{ image_mirror }}/library/registry:2"
+registry_bind: 127.0.0.1:5000        # host side of the port mapping, local only
+registry_address: localhost:5000     # what buildah and nerdctl push to and pull from
+
+# price fetcher container (lab 2)
+price_fetcher_build_dir: /opt/price-fetcher-build
+price_fetcher_base_image: "{{ image_mirror }}/library/alpine:latest"
+price_fetcher_image_name: price-fetcher-service
+price_fetcher_image_tag: latest
+price_fetcher_image: "{{ registry_address }}/{{ price_fetcher_image_name }}:{{ price_fetcher_image_tag }}"
+price_fetcher_container: price-fetcher
+price_fetcher_host_dir: /mnt/price-data
+price_fetcher_container_dir: /tmp/price-data
+price_fetcher_run_cmd: >-
+  nerdctl run -d --restart=always
+  --name {{ price_fetcher_container }}
+  -v {{ price_fetcher_host_dir }}:{{ price_fetcher_container_dir }}
+  {{ price_fetcher_image }}

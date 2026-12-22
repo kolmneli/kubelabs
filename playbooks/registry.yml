@@ -1,0 +1,5 @@
+---
+- name: Local image registry
+  hosts: vms
+  roles:
+    - registry

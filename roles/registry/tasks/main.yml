@@ -1,0 +1,24 @@
+---
+- name: Check whether the registry container exists
+  ansible.builtin.command: nerdctl container inspect {{ registry_name }}
+  register: registry_inspect
+  changed_when: false
+  failed_when: false
+
+- name: Start the registry container
+  ansible.builtin.command: >-
+    nerdctl run -d --restart=always
+    --name {{ registry_name }}
+    -p {{ registry_bind }}:5000
+    {{ registry_image }}
+  when: registry_inspect.rc != 0
+  changed_when: true
+
+- name: Wait until the registry answers
+  ansible.builtin.uri:
+    url: "http://{{ registry_address }}/v2/"
+    status_code: 200
+  register: registry_ping
+  retries: 10
+  delay: 2
+  until: registry_ping.status == 200

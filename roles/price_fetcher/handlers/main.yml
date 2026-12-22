@@ -1,0 +1,25 @@
+---
+- name: Build price fetcher image
+  ansible.builtin.command: >-
+    buildah build
+    --build-arg BASE_IMAGE={{ price_fetcher_base_image }}
+    -t {{ price_fetcher_image_name }}:{{ price_fetcher_image_tag }}
+    {{ price_fetcher_build_dir }}
+  changed_when: true
+
+- name: Push price fetcher image
+  ansible.builtin.command: >-
+    buildah push --tls-verify=false
+    localhost/{{ price_fetcher_image_name }}:{{ price_fetcher_image_tag }}
+    docker://{{ price_fetcher_image }}
+  changed_when: true
+
+- name: Pull price fetcher image
+  ansible.builtin.command: nerdctl pull {{ price_fetcher_image }}
+  changed_when: true
+
+- name: Recreate price fetcher container
+  ansible.builtin.shell: >-
+    nerdctl rm -f {{ price_fetcher_container }} 2>/dev/null;
+    {{ price_fetcher_run_cmd }}
+  changed_when: true

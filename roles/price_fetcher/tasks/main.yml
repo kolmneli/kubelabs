@@ -1,0 +1,55 @@
+---
+- name: Create build directory
+  ansible.builtin.file:
+    path: "{{ price_fetcher_build_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy app and Dockerfile to the VM
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../apps/prices/"
+    dest: "{{ price_fetcher_build_dir }}/"
+    owner: root
+    group: root
+    mode: preserve
+  notify:
+    - Build price fetcher image
+    - Push price fetcher image
+    - Pull price fetcher image
+    - Recreate price fetcher container
+
+- name: Check whether the image is in the local registry
+  ansible.builtin.uri:
+    url: "http://{{ registry_address }}/v2/{{ price_fetcher_image_name }}/manifests/{{ price_fetcher_image_tag }}"
+    headers:
+      Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json
+    status_code: [200, 404]
+  register: price_fetcher_manifest
+  changed_when: price_fetcher_manifest.status == 404
+  notify:
+    - Build price fetcher image
+    - Push price fetcher image
+
+- name: Create host data directory
+  ansible.builtin.file:
+    path: "{{ price_fetcher_host_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Build, push and restart if anything changed
+  ansible.builtin.meta: flush_handlers
+
+- name: Check whether the price fetcher container exists
+  ansible.builtin.command: nerdctl container inspect {{ price_fetcher_container }}
+  register: price_fetcher_inspect
+  changed_when: false
+  failed_when: false
+
+- name: Start the price fetcher container
+  ansible.builtin.command: "{{ price_fetcher_run_cmd }}"
+  when: price_fetcher_inspect.rc != 0
+  changed_when: true

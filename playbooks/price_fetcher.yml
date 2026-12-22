@@ -1,0 +1,5 @@
+---
+- name: Price fetcher container
+  hosts: vms
+  roles:
+    - price_fetcher
