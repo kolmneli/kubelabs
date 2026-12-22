@@ -1,0 +1,6 @@
+inventory/group_vars/all/secrets.yml
+.vault_pass
+*.retry
+__pycache__/
+*.pyc
+.venv/

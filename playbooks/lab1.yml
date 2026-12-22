@@ -1,0 +1,9 @@
+---
+- name: Lab 1 - Introduction
+  hosts: vms
+  roles:
+    - common
+    - consul
+    - scoring
+    - identity
+    - prices
