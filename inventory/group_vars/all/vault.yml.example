@@ -1,0 +1,5 @@
+---
+# Template for vault.yml. Edit the real file with: ansible-vault edit inventory/group_vars/all/vault.yml
+vault_consul_encrypt: ""
+vault_root_password: ""        # plain text, for logging in at the web console
+vault_root_password_hash: ""   # openssl passwd -6

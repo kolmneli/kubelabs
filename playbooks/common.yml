@@ -1,0 +1,5 @@
+---
+- name: Common host settings
+  hosts: vms
+  roles:
+    - common

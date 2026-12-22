@@ -1,0 +1,19 @@
+# {{ ansible_managed }}
+[Unit]
+Description="HashiCorp Consul - A service mesh solution"
+Documentation=https://www.consul.io/
+Requires=network-online.target
+After=network-online.target
+ConditionFileNotEmpty={{ consul_config_dir }}/config.json
+
+[Service]
+User=consul
+Group=consul
+ExecStart=/bin/bash -c '{{ consul_bin_dir }}/consul agent -advertise $(curl -s {{ consul_metadata_url }}/public-ipv4) -node $(curl -s {{ consul_metadata_url }}/hostname | cut -d. -f1) -config-dir={{ consul_config_dir }}/'
+ExecReload={{ consul_bin_dir }}/consul reload
+KillMode=process
+Restart=on-failure
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,2 +1,77 @@
 ---
-# consul tasks
+- name: Install packages needed to unpack Consul
+  ansible.builtin.dnf:
+    name:
+      - unzip
+    state: present
+
+- name: Create consul group
+  ansible.builtin.group:
+    name: consul
+    system: true
+
+- name: Create consul system user
+  ansible.builtin.user:
+    name: consul
+    group: consul
+    system: true
+    shell: /sbin/nologin
+    home: "{{ consul_data_dir }}"
+    create_home: false
+
+- name: Create Consul directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: consul
+    group: consul
+    mode: "0755"
+  loop:
+    - "{{ consul_config_dir }}"
+    - "{{ consul_data_dir }}"
+
+- name: Download Consul {{ consul_version }}
+  ansible.builtin.get_url:
+    url: "{{ consul_download_url }}"
+    dest: "/var/tmp/consul_{{ consul_version }}_linux_amd64.zip"
+    checksum: "sha256:{{ consul_checksum_url }}"
+    mode: "0644"
+
+- name: Install Consul binary
+  ansible.builtin.unarchive:
+    src: "/var/tmp/consul_{{ consul_version }}_linux_amd64.zip"
+    dest: "{{ consul_bin_dir }}"
+    remote_src: true
+    include:
+      - consul
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Restart consul
+
+- name: Write Consul configuration
+  ansible.builtin.template:
+    src: config.json.j2
+    dest: "{{ consul_config_dir }}/config.json"
+    owner: consul
+    group: consul
+    mode: "0640"
+  notify: Restart consul
+
+- name: Install Consul systemd unit
+  ansible.builtin.template:
+    src: consul.service.j2
+    dest: /etc/systemd/system/consul.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart consul
+
+- name: Enable and start Consul
+  ansible.builtin.systemd_service:
+    name: consul
+    enabled: true
+    state: started
+    daemon_reload: true

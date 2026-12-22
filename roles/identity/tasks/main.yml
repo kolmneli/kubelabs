@@ -1,2 +1,16 @@
 ---
-# identity tasks
+- name: Check that identity values are set
+  ansible.builtin.assert:
+    that:
+      - identity_vm_name | length > 0
+      - identity_matrix_number | string | length > 0
+    fail_msg: Set identity_vm_name and identity_matrix_number in inventory/group_vars/all/vars.yml.
+    quiet: true
+
+- name: Write /etc/identity
+  ansible.builtin.template:
+    src: identity.j2
+    dest: /etc/identity
+    owner: root
+    group: root
+    mode: "0644"

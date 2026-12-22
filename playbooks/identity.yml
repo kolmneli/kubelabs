@@ -1,0 +1,5 @@
+---
+- name: Identity file
+  hosts: vms
+  roles:
+    - identity

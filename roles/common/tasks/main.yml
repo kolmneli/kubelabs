@@ -1,2 +1,18 @@
 ---
-# common tasks
+- name: Read current timezone
+  ansible.builtin.command: timedatectl show --property=Timezone --value
+  register: common_current_timezone
+  changed_when: false
+
+- name: Set timezone to {{ timezone }}
+  ansible.builtin.command: timedatectl set-timezone {{ timezone }}
+  when: common_current_timezone.stdout != timezone
+  changed_when: true
+  notify: Restart crond
+
+- name: Set root password
+  ansible.builtin.user:
+    name: root
+    password: "{{ root_password_hash }}"
+    update_password: always
+  no_log: true

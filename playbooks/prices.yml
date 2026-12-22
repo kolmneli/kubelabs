@@ -1,0 +1,5 @@
+---
+- name: Electricity prices
+  hosts: vms
+  roles:
+    - prices

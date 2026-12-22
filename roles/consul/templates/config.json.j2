@@ -1,0 +1,16 @@
+{
+  "client_addr": "0.0.0.0",
+  "datacenter": "{{ consul_datacenter }}",
+  "data_dir": "{{ consul_data_dir }}",
+  "domain": "{{ consul_domain }}",
+  "dns_config": {
+    "enable_truncate": true
+  },
+  "enable_syslog": true,
+  "encrypt": "{{ consul_encrypt }}",
+  "log_level": "INFO",
+  "rejoin_after_leave": true,
+  "server": false,
+  "retry_join": {{ consul_retry_join | to_json }},
+  "ui": false
+}

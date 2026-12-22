@@ -36,8 +36,9 @@ Solutions for the University of Tartu course **Cloud Native Applications on Kube
 
 ## Secrets and personal data
 
-- Keep secrets out of plain-text files in the repo: the Consul gossip key, the root password, private keys. Use Ansible Vault or variables that git ignores.
-- Never commit the student number or other personal data unless the user says to. Load the values for `/etc/identity` from a git-ignored or vaulted variables file.
+- Secrets go only in the encrypted Ansible Vault file `inventory/group_vars/all/vault.yml`: the Consul gossip key and the root password hash. The identity values (VM alias, student number) are plain variables in `vars.yml`. Never write them to any other file.
+- Edit the vault with `ansible-vault edit inventory/group_vars/all/vault.yml`. The vault password is read from `.vault_pass` (set in `ansible.cfg`). `.vault_pass` is git-ignored and must never be committed or printed.
+- Before anything is committed, `vault.yml` must start with `$ANSIBLE_VAULT;`. Never decrypt it on disk (`ansible-vault decrypt`). Use `view` or `edit`.
 - The VM alias shows up publicly on the scoring site, so it must not identify the student.
 
 ## Repository layout
@@ -46,7 +47,7 @@ Solutions for the University of Tartu course **Cloud Native Applications on Kube
 ansible.cfg                                # inventory, roles_path, become, remote_user
 inventory/hosts.yml                        # VM IPs and SSH settings
 inventory/group_vars/all/vars.yml          # the ONE variables file, for every non-secret var
-inventory/group_vars/all/secrets.yml       # secrets (vault_*), git-ignored; template in secrets.yml.example
+inventory/group_vars/all/vault.yml         # secrets (vault_*), encrypted with Ansible Vault; template in vault.yml.example
 playbooks/labN.yml                         # one playbook per lab, which only lists roles
 roles/<role>/tasks/main.yml                # tasks
 roles/<role>/handlers/main.yml             # handlers, always in this separate file
@@ -57,7 +58,7 @@ k8s/labN/                                  # Kubernetes manifests, applied with 
 
 Ansible conventions:
 - Put every variable in `inventory/group_vars/all/vars.yml`. Roles get no `defaults/` or `vars/` folder of their own. Name variables with the role as prefix (`consul_*`, `prices_*`).
-- Secrets are named `vault_*` and kept in `secrets.yml`. `vars.yml` refers to them, for example `consul_encrypt: "{{ vault_consul_encrypt }}"`.
+- Secrets are named `vault_*` and kept in the encrypted `vault.yml`. `vars.yml` refers to them, for example `consul_encrypt: "{{ vault_consul_encrypt }}"`.
 - Put handlers only in `handlers/main.yml`, and notify them from tasks.
 - Use fully qualified module names (`ansible.builtin.copy`), and give every task a `name`.
 - Run commands from the repo root: `ansible-playbook playbooks/labN.yml`. Check with `ansible-playbook --syntax-check` and `ansible-lint`.

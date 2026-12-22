@@ -1,0 +1,5 @@
+---
+- name: Scoring user
+  hosts: vms
+  roles:
+    - scoring

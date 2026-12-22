@@ -1,2 +1,34 @@
 ---
-# scoring tasks
+- name: Create scoring user without a password
+  ansible.builtin.user:
+    name: "{{ scoring_user }}"
+    shell: /bin/bash
+    create_home: true
+    password: "!"
+    update_password: on_create
+
+- name: Create .ssh directory for scoring user
+  ansible.builtin.file:
+    path: "/home/{{ scoring_user }}/.ssh"
+    state: directory
+    owner: "{{ scoring_user }}"
+    group: "{{ scoring_user }}"
+    mode: "0700"
+
+- name: Install scoring server public key
+  ansible.builtin.get_url:
+    url: "{{ scoring_pubkey_url }}"
+    dest: "/home/{{ scoring_user }}/.ssh/authorized_keys"
+    owner: "{{ scoring_user }}"
+    group: "{{ scoring_user }}"
+    mode: "0600"
+    force: true
+
+- name: Grant scoring user passwordless sudo
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ scoring_user }}"
+    content: "{{ scoring_user }} ALL=(ALL) NOPASSWD: ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s

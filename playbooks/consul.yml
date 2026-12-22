@@ -1,0 +1,5 @@
+---
+- name: Consul client
+  hosts: vms
+  roles:
+    - consul

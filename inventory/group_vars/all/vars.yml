@@ -3,27 +3,34 @@
 
 # common
 timezone: UTC
+root_password_hash: "{{ vault_root_password_hash }}"
 
 # consul
-consul_version: ""          # TODO: version from lab 1
-consul_retry_join: []       # TODO: scoring server IP from lab 1
+consul_version: "2.1.1"
+consul_retry_join:
+  - 172.17.90.165
 consul_datacenter: k8s
 consul_domain: k8s
 consul_bin_dir: /usr/local/bin
 consul_config_dir: /etc/consul
 consul_data_dir: /var/lib/consul
 consul_encrypt: "{{ vault_consul_encrypt }}"
+consul_metadata_url: http://169.254.169.254/latest/meta-data
+consul_download_url: "https://releases.hashicorp.com/consul/{{ consul_version }}/consul_{{ consul_version }}_linux_amd64.zip"
+consul_checksum_url: "https://releases.hashicorp.com/consul/{{ consul_version }}/consul_{{ consul_version }}_SHA256SUMS"
 
 # scoring
 scoring_user: scoring
 scoring_pubkey_url: https://scoring.k8s.cs.ut.ee/files/id_rsa.pub
 
 # identity (/etc/identity)
-identity_vm_name: "{{ vault_identity_vm_name }}"
-identity_matrix_number: "{{ vault_identity_matrix_number }}"
+identity_vm_name: kast
+identity_matrix_number: "B50940"
 
 # prices
 prices_script_dir: /opt/prices
+prices_python: /usr/bin/python3
+prices_user: centos
 prices_output: /tmp/prices.csv
 prices_cron_hour: "12"
 prices_cron_minute: "0"

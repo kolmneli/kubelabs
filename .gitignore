@@ -1,4 +1,3 @@
-inventory/group_vars/all/secrets.yml
 .vault_pass
 *.retry
 __pycache__/

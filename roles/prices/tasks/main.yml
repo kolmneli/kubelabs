@@ -1,2 +1,31 @@
 ---
-# prices tasks
+- name: Create prices script directory
+  ansible.builtin.file:
+    path: "{{ prices_script_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install price fetcher script
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../apps/prices/fetch_prices.py"
+    dest: "{{ prices_script_dir }}/fetch_prices.py"
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Fetch prices once if the file does not exist yet
+  ansible.builtin.command: "{{ prices_python }} {{ prices_script_dir }}/fetch_prices.py -o {{ prices_output }}"
+  args:
+    creates: "{{ prices_output }}"
+  become: true
+  become_user: "{{ prices_user }}"
+
+- name: Schedule daily price fetch
+  ansible.builtin.cron:
+    name: fetch electricity prices
+    user: "{{ prices_user }}"
+    minute: "{{ prices_cron_minute }}"
+    hour: "{{ prices_cron_hour }}"
+    job: "{{ prices_python }} {{ prices_script_dir }}/fetch_prices.py -o {{ prices_output }} 2>&1 | logger -t fetch_prices"

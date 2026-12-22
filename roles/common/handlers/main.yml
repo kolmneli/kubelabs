@@ -1,2 +1,5 @@
 ---
-# common handlers
+- name: Restart crond
+  ansible.builtin.systemd_service:
+    name: crond
+    state: restarted
